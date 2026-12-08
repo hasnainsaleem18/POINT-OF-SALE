@@ -1,95 +1,82 @@
-# Pharmacy POS System
+# Pharmacy Point of Sale
 
-## Table of Contents
-- [Pharmacy POS System](#pharmacy-pos-system)
-  - [Table of Contents](#table-of-contents)
-  - [Introduction](#introduction)
-  - [Features](#features)
-  - [Technologies Used](#technologies-used)
-  - [Database Setup](#database-setup)
-  - [Usage](#usage)
-  - [Reports](#reports)
-  - [ERD](#erd)
-  - [POS Screenshots](#pos-screenshots)
-    - [Login Page](#login-page)
-    - [Dashboard](#dashboard)
-    - [Order Processing](#order-processing)
-  - [Contributing](#contributing)
-  - [License](#license)
-
-## Introduction
-The Pharmacy POS System is a comprehensive point of sale application designed to manage inventory, cart, orders, supplies, employees, and suppliers specifically for a pharmacy. It generates various reports and integrates with a SQL database. The application is built using Java, with NetBeans as the IDE, leveraging Ant for builds and Swing for the user interface. Jasper Reports is used for generating detailed reports.
+A desktop point-of-sale system for a pharmacy ("Gulz Pharmacy"), written in **Java Swing** with a **MySQL** database over JDBC. It covers stock, sales, purchase orders, suppliers and staff.
 
 ## Features
-- **Inventory Management**: Track and manage medication inventory levels, product details, and stock movements.
-- **Cart Management**: Handle customer shopping carts, add or remove medications, and calculate totals.
-- **Order Management**: Process and record customer orders and prescriptions, track order statuses.
-- **Supply Management**: Manage supplies, including receiving and logging new stock of medications.
-- **Employee Management**: Manage pharmacy employee information and roles.
-- **Supplier Management**: Maintain supplier details and manage supplier interactions for medication supplies.
-- **Reports**: Generate detailed reports on sales, inventory, orders, and more using Jasper Reports.
-- **Database**: Integrated SQL database for storing all system data.
 
-## Technologies Used
-- **Java**: Core programming language.
-- **Swing**: GUI framework for Java.
-- **NetBeans**: Integrated Development Environment (IDE).
-- **Ant**: Build automation tool.
-- **SQL**: Database language for managing the system's data.
-- **Jasper Reports**: Library for generating reports.
-- **MySQL Workbench**: Tool for designing and managing SQL databases.
+| Window | What you can do |
+|---|---|
+| **Login** | Sign in as Admin or Cashier |
+| **Inventory** | List products, search by code or name, add, update and remove them (14 pharmacy categories) |
+| **Cart** | Add products by code or name, change quantity, remove items, take payment and show a receipt. Payment is recorded and stock is reduced |
+| **Order** | Place a purchase order with a supplier: product, unit, minimum and maximum quantity. The order ID is generated automatically |
+| **Supply** | View orders together with supplier details, search them and sort them |
+| **Employee** | Add, update and delete admins and cashiers |
+| **Supplier** | Add, update and delete suppliers (contact format `+92-xxxxxxxxxx`) |
 
-## Database Setup
-1. **Entity-Relationship Diagram (ERD)**:
-   - The ERD for the database is available in the pos_erd.mwb file. It provides a visual representation of the database schema, including tables and relationships.
+## Screenshots
 
-2. **SQL Database File**:
-   - Use `posDB.sql` to set up the necessary tables and initial data in your MySQL database.
-
-## Usage
-- **Login**: Use your employee credentials to log in.
-- **Inventory Management**: Navigate to the inventory section to view, add, update, or delete medications.
-- **Cart Management**: Use the cart interface to manage customer shopping carts and prescriptions.
-- **Order Processing**: Go to the orders section to process new orders and track existing ones.
-- **Supply Management**: Access the supplies section to log new medication supplies and manage stock.
-- **Employee Management**: Manage pharmacy employee information and roles through the employee section.
-- **Supplier Management**: Maintain and update supplier details.
-- **Generate Reports**: Use the reports section to generate and view various reports.
+| Login | Dashboard | New order |
+|---|---|---|
+| ![Login](1.png) | ![Dashboard](2.png) | ![New order](3.png) |
 
 ## Reports
-Jasper Reports is used for generating comprehensive reports. Reports include sales summaries, inventory status, order details, and more. To generate a report:
-1. Navigate to the Reports section in the application.
-2. Select the desired report type.
-3. Configure any report parameters if required.
-4. Generate and view the report.
 
-## ERD
-The Entity-Relationship Diagram (ERD) for the Pharmacy POS System is provided below. It represents the database schema, including key tables and their relationships.
+Three JasperReports designs are in [`MyReports/`](MyReports/). Open them in Jaspersoft Studio with a MySQL data adapter; the application itself does not launch them.
 
-![ERD](poserd.png)  
-*Figure 1: ERD for the Pharmacy POS System*
+| File | Report |
+|---|---|
+| `posReport.jrxml` | Today's payments: invoice number, total, cashier |
+| `supply.jrxml` | Orders with supplier details, grouped by supplier |
+| `Supply2.jrxml` | 3D bar chart of the total maximum quantity ordered per supplier |
 
-## POS Screenshots
-Here are some screenshots of the Pharmacy POS System user interface. These images showcase various sections of the application.
+`Blank_A4.jrxml` is an empty template.
 
-### Login Page
-![Login Page](1.png)  
-*Figure 2: Login Page Interface*
+## Database
 
-### Dashboard
-![Dashboard](2.png)  
-*Figure 3: Dashboard Interface*
+![Entity relationship diagram](poserd.png)
 
-### Order Processing
-![Order Processing](3.png)  
-*Figure 4: Order Processing Interface*
+[`posDB.sql`](posDB.sql) creates the tables and loads sample data. The editable model is `POS_ERD.mwb` (MySQL Workbench).
 
-## Contributing
-If you would like to contribute to this project, feel free to fork the repository, make your changes, and create a pull request. Please make sure to follow the code of conduct and adhere to the project's coding standards.
+The application reads and writes `Admin`, `Cashier`, `Inventory`, `Order`, `Payment` and `Supplier`. The other tables in the diagram (`Sales`, `Supply`, `Purchase` and the link tables) are part of the design but are not used by the code yet.
 
-## License
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
+## Getting started
 
----
+**You need:** JDK 22 (the project's target), NetBeans, MySQL 8 and [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) 8.3.
 
-*Created by HASNAIN SALEEM*
+1. Create the database and import the data:
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE posdb"
+   mysql -u root -p posdb < posDB.sql
+   ```
+2. Set your MySQL user and password in [`DatabaseConfig.java`](POS/src/dataBase/DatabaseConfig.java). The default is `root` with an empty password on `localhost:3306`.
+3. Open the `POS` folder in NetBeans. The project lists library paths from the original machine, so remove the broken references and add the Connector/J jar.
+4. Run the project (main class `POS.main`).
+
+Sign in with any account from the `Admin` or `Cashier` table in `posDB.sql`. Open **Inventory** before **Cart**, because the cart works from the inventory table.
+
+## Project structure
+
+```
+POS/src/
+├── POS/main.java     Entry point
+├── view/             Swing windows (NetBeans GUI builder, .java + .form)
+├── controlllor/      Event handling for each window
+├── model/            Data classes and SQL queries
+└── dataBase/         Database connection
+MyReports/            JasperReports designs and compiled .jasper files
+posDB.sql             Schema and sample data
+```
+
+## Known limitations
+
+- Admins and cashiers see the same dashboard; there are no role restrictions.
+- Payments are linked to a cashier. A sale made after an admin login reduces stock but the payment is not saved.
+- Passwords are stored and shown as plain text.
+- When updating a supplier, re-enter all three fields. Blank fields are not kept.
+- Press **Refresh** after removing a product to update the list.
+- Some queries write `inventory` and others `Inventory`, which matters on a MySQL server with case-sensitive table names.
+
+## Author
+
+**Muhammad Hasnain Saleem** · [@hasnainsaleem18](https://github.com/hasnainsaleem18)
